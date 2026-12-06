@@ -38,14 +38,14 @@ runs:
         BRAND="${{ inputs.brand_name }}"
         KEEP_KMI="${{ inputs.keep_kmi }}"
 
-        if [ -z "$BRAND" ]; then
-          echo "brand_name is empty, keeping stock kernel version string"
+        if [ -z "$BRAND" ] || [ "$BRAND" = "stock" ] || [ "$BRAND" = "none" ]; then
+          echo "brand_name is '$BRAND', keeping stock kernel version string"
           exit 0
         fi
 
         KMI=""
         if [ "$KEEP_KMI" = "true" ]; then
-          KMI=$(grep -h "^KMI_GENERATION" build.config.common build.config.constants 2>/dev/null | head -n 1 | cut -d= -f2)
+          KMI=$( { grep -h "^KMI_GENERATION=" build.config.common build.config.constants 2>/dev/null || true; } | head -n 1 | cut -d= -f2 )
           if [ -z "$KMI" ]; then
             echo "WARNING: KMI_GENERATION not found, falling back to legacy branding"
           fi
